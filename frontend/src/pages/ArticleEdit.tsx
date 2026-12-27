@@ -8,7 +8,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link, useBlocker } from 'react-router-dom';
-import api, { BACKEND_URL } from '../services/api';
+import api, { assetUrl } from '../services/api';
+import { getCategoryAndGradient } from '../services/category';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { Article, ArticleStatus, Role, User } from '../types';
@@ -40,22 +41,6 @@ import {
 } from 'lucide-react';
 import { serverMessage } from '../services/errors';
 import type { ArticleVersion } from '../types';
-
-const getMockCategoryAndGradient = (id: number) => {
-  const categories = ['SPORT', 'POLITYKA', 'KULTURA', 'BIZNES', 'TECHNOLOGIE', 'ROZRYWKA'];
-  const gradients = [
-    'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
-    'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
-    'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
-    'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
-    'linear-gradient(135deg, #a6c0fe 0%, #f1a7f1 100%)',
-    'linear-gradient(135deg, #cfd9df 0%, #e2ebf0 100%)'
-  ];
-  return {
-    category: categories[id % categories.length],
-    gradient: gradients[id % gradients.length]
-  };
-};
 
 export const ArticleEdit: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -135,8 +120,8 @@ export const ArticleEdit: React.FC = () => {
     html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
 
     // Pogrubienie i Kursywa
-    html = html.replace(/\*\*(.*)\*\*/gim, '<strong>$1</strong>');
-    html = html.replace(/\*(.*)\*/gim, '<em>$1</em>');
+    html = html.replace(/\*\*(.+?)\*\*/gim, '<strong>$1</strong>');
+    html = html.replace(/\*(.+?)\*/gim, '<em>$1</em>');
 
     // Listy wypunktowane
     html = html.replace(/^\s*-\s*(.*$)/gim, '<li>$1</li>');
@@ -389,7 +374,8 @@ export const ArticleEdit: React.FC = () => {
 
   useEffect(() => {
     fetchArticleDetails();
-    fetchReviewers();
+    // Listę użytkowników API udostępnia tylko redaktorowi i administratorowi
+    if (isEditorOrAdmin) fetchReviewers();
     fetchVersions();
 
     // Słuchamy odświeżeń Socket.IO w czasie rzeczywistym
@@ -991,7 +977,7 @@ export const ArticleEdit: React.FC = () => {
                 <div className="preview-container" style={{ height: '100%' }}>
                   <div className="portal-article-wrapper">
                     <span className="portal-article-category">
-                      {getMockCategoryAndGradient(article.id).category}
+                      {getCategoryAndGradient(article).category}
                     </span>
                     <h1 className="portal-article-title">{title || 'Brak Tytułu'}</h1>
                     
@@ -1010,7 +996,7 @@ export const ArticleEdit: React.FC = () => {
                     {/* Dynamic Hero Image */}
                     {article.uploads && article.uploads.length > 0 && article.uploads.some(up => up.mimetype.startsWith('image/')) ? (
                       <img 
-                        src={`${BACKEND_URL}${article.uploads.find(up => up.mimetype.startsWith('image/'))?.filepath}`} 
+                        src={assetUrl(article.uploads.find(up => up.mimetype.startsWith('image/'))?.filepath ?? '')} 
                         alt="Ilustracja artykułu" 
                         className="portal-article-image" 
                       />
@@ -1019,7 +1005,7 @@ export const ArticleEdit: React.FC = () => {
                         width: '100%',
                         height: '180px',
                         borderRadius: '6px',
-                        background: getMockCategoryAndGradient(article.id).gradient,
+                        background: getCategoryAndGradient(article).gradient,
                         marginBottom: '24px',
                         opacity: 0.15,
                         display: 'flex',
@@ -1138,7 +1124,7 @@ export const ArticleEdit: React.FC = () => {
                         {article.uploads
                           .filter(up => up.mimetype.startsWith('image/'))
                           .map(up => (
-                            <option key={up.id} value={`${BACKEND_URL}${up.filepath}`}>{up.filename}</option>
+                            <option key={up.id} value={assetUrl(up.filepath)}>{up.filename}</option>
                           ))
                         }
                       </select>
@@ -1569,7 +1555,7 @@ export const ArticleEdit: React.FC = () => {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
                       <File size={16} style={{ color: '#0891b2', flexShrink: 0 }} />
                       <a 
-                        href={`${BACKEND_URL}${up.filepath}`} 
+                        href={assetUrl(up.filepath)} 
                         target="_blank" 
                         rel="noreferrer"
                         style={{ color: 'var(--text-primary)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', fontWeight: 700 }}
