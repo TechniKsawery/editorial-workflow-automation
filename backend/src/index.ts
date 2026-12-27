@@ -10,8 +10,13 @@ import path from 'path';
 // Ładujemy zmienne środowiskowe z pliku .env na samym początku
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
+// Bez JWT_SECRET serwer nie wystartuje (brak domyślnego klucza)
+import { assertJwtSecret } from './config/jwt';
+assertJwtSecret();
+
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import multer from 'multer';
 import { createServer } from 'http';
 import authRoutes from './routes/auth.routes';
 import articleRoutes from './routes/article.routes';
@@ -40,7 +45,9 @@ app.use(express.urlencoded({ extended: true }));
 
 // Serwowanie plików statycznych z folderu uploads (frontend może wyświetlać wgrane obrazki)
 // Ścieżka fizyczna: backend/uploads -> dostępna przez http://localhost:5000/uploads/nazwa_pliku.jpg
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+  setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff')
+}));
 
 // ------------------------------------------------------------------------------
 // DEFINICJA TRAS (API ROUTING)
@@ -65,12 +72,26 @@ app.get('/health', (_req: Request, res: Response) => {
 // Bezpieczne łapanie wyjątków. Zapobiega wyciekom wrażliwych danych (np. stack trace SQL) do klienta.
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-  console.error('[Error Handler]', err);
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({
+      success: false,
+      message: err.code === 'LIMIT_FILE_SIZE' ? 'Plik jest za duży (limit 5 MB).' : 'Nieprawidłowe przesłanie pliku.'
+    });
+  }
 
-  const statusCode = err.status || 500;
-  res.status(statusCode).json({
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({ success: false, message: 'Nieprawidłowy format JSON.' });
+  }
+
+  // Treść błędu trafia do klienta tylko dla błędów żądania (4xx)
+  const statusCode = err?.status || 500;
+  if (statusCode >= 500) console.error('[Error Handler]', err);
+
+  return res.status(statusCode).json({
     success: false,
-    message: err.message || 'Wystąpił nieoczekiwany błąd serwera. Spróbuj ponownie później.'
+    message: statusCode < 500 && err.message
+      ? err.message
+      : 'Wystąpił nieoczekiwany błąd serwera. Spróbuj ponownie później.'
   });
 });
 

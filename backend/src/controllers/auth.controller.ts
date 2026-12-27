@@ -7,6 +7,7 @@
 import { Request, Response } from 'express';
 import * as authService from '../services/auth.service';
 import prisma from '../repositories/prisma';
+import { publicErrorMessage } from '../utils/errors';
 
 /**
  * Rejestruje nowego użytkownika.
@@ -25,7 +26,7 @@ export async function register(req: Request, res: Response) {
   } catch (error: any) {
     return res.status(400).json({
       success: false,
-      message: error.message || 'Wystąpił błąd podczas rejestracji.'
+      message: publicErrorMessage(error)
     });
   }
 }
@@ -47,7 +48,7 @@ export async function login(req: Request, res: Response) {
   } catch (error: any) {
     return res.status(400).json({
       success: false,
-      message: error.message || 'Błędny login lub hasło.'
+      message: publicErrorMessage(error)
     });
   }
 }
@@ -92,7 +93,7 @@ export async function me(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Wystąpił wewnętrzny błąd serwera.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -116,7 +117,7 @@ export async function getNotifications(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Błąd podczas pobierania powiadomień.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -154,7 +155,7 @@ export async function markNotificationRead(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Nie udało się oznaczyć powiadomienia jako przeczytane.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -179,7 +180,7 @@ export async function markAllNotificationsRead(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Nie udało się zaktualizować statusu powiadomień.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }

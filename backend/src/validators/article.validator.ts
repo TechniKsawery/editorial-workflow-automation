@@ -53,7 +53,7 @@ export const updateArticleSchema = z.object({
 // Schemat dla zmiany statusu artykułu i opcjonalnego planowania publikacji
 export const updateStatusSchema = z.object({
   status: z.nativeEnum(ArticleStatus, {
-    errorMap: () => ({ message: 'Niepoprawny status artykułu.' })
+    error: 'Niepoprawny status artykułu.'
   }),
   comment: z.string()
     .max(500, 'Komentarz do zmiany statusu nie może przekraczać 500 znaków.')

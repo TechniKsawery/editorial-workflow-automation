@@ -8,8 +8,8 @@
 import prisma from '../repositories/prisma';
 import { hashPassword, comparePassword } from './crypto.service';
 import * as jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/jwt';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'zmien_mnie_na_produkcji_bardzo_dlugi_i_bezpieczny_klucz_jwt_12345';
 
 /**
  * Rejestruje nowego użytkownika w bazie danych z domyślną rolą AUTHOR.
@@ -54,7 +54,7 @@ export async function register(email: string, password: string, name: string) {
   // Wygenerowanie tokena autoryzacyjnego JWT ważnego przez 24 godziny
   const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: '24h' }
   );
 
@@ -106,7 +106,7 @@ export async function login(email: string, password: string) {
   // Generujemy token JWT
   const token = jwt.sign(
     { id: user.id, email: user.email, role: user.role, name: user.name },
-    JWT_SECRET,
+    getJwtSecret(),
     { expiresIn: '24h' }
   );
 

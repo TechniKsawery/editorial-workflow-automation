@@ -5,19 +5,15 @@
 // dostęp do określonych endpointów na podstawie przypisanych ról.
 
 import { Request, Response, NextFunction } from 'express';
-import * as jwt from 'jsonwebtoken';
 import { Role } from '../types';
-import { UserPayload } from '../types';
-
-// Pobieranie sekretu JWT ze środowiska
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey12345!@#';
+import { findUserByToken } from '../services/token.service';
 
 /**
  * Middleware uwierzytelniający: sprawdza obecność i poprawność tokenu JWT w nagłówku.
  * Jeśli token jest prawidłowy, zapisuje dane użytkownika w `req.user` i wywołuje next().
  * W przeciwnym razie zwraca błąd 401 (Unauthorized).
  */
-export const authenticateJWT = (req: Request, res: Response, next: NextFunction) => {
+export const authenticateJWT = async (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -38,15 +34,21 @@ export const authenticateJWT = (req: Request, res: Response, next: NextFunction)
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
-    req.user = decoded; // Zapisujemy zdekodowanego użytkownika do Requestu Express
-    return next();
+    // Rola pochodzi z bazy, nie z tokenu - dzięki temu zmiana roli lub usunięcie
+    // konta działa od razu, a nie dopiero po wygaśnięciu tokenu (24 h).
+    const user = await findUserByToken(token);
+    if (user) {
+      req.user = user; // Zapisujemy użytkownika do Requestu Express
+      return next();
+    }
   } catch (error) {
-    return res.status(401).json({ 
-      success: false, 
-      message: 'Sesja wygasła lub token jest nieaktywny. Zaloguj się ponownie.' 
-    });
+    return next(error);
   }
+
+  return res.status(401).json({ 
+    success: false, 
+    message: 'Sesja wygasła lub token jest nieaktywny. Zaloguj się ponownie.' 
+  });
 };
 
 /**

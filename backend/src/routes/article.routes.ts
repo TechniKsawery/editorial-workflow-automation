@@ -10,7 +10,7 @@ import path from 'path';
 import fs from 'fs';
 import * as articleController from '../controllers/article.controller';
 import { authenticateJWT, requireRoles } from '../middlewares/auth.middleware';
-import { validateBody } from '../middlewares/validation.middleware';
+import { validateBody, requireNumericId } from '../middlewares/validation.middleware';
 import { createArticleSchema, updateArticleSchema, updateStatusSchema, addCommentSchema } from '../validators/article.validator';
 import { Role } from '../types';
 
@@ -19,6 +19,14 @@ const router = Router();
 // ------------------------------------------------------------------------------
 // KONFIGURACJA WGrywania PLIKÓW (MULTER)
 // ------------------------------------------------------------------------------
+
+// Pozwalamy wyłącznie na wgrywanie określonych typów plików (obrazy, pdf)
+const EXTENSION_BY_MIME: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'application/pdf': '.pdf'
+};
 
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
@@ -32,10 +40,11 @@ const storage = multer.diskStorage({
     cb(null, uploadDir);
   },
   filename: (_req, file, cb) => {
-    // Bezpieczna nazwa pliku: unikalny znacznik czasu + losowa liczba + oryginalne rozszerzenie
+    // Bezpieczna nazwa pliku: unikalny znacznik czasu + losowa liczba + rozszerzenie
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname);
-    cb(null, `${uniqueSuffix}${ext}`);
+    // Rozszerzenie wynika z typu pliku, nie z nazwy podanej przez użytkownika. Inaczej plik
+    // "obraz.html" z typem image/png byłby później wyświetlany jako strona ze skryptem.
+    cb(null, `${uniqueSuffix}${EXTENSION_BY_MIME[file.mimetype]}`);
   }
 });
 
@@ -45,12 +54,10 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024 // Limit rozmiaru pliku: 5MB
   },
   fileFilter: (_req, file, cb) => {
-    // Pozwalamy wyłącznie na wgrywanie określonych typów plików (obrazy, pdf)
-    const allowedMimeTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
-    if (allowedMimeTypes.includes(file.mimetype)) {
+    if (file.mimetype in EXTENSION_BY_MIME) {
       cb(null, true);
     } else {
-      cb(new Error('Niedozwolony typ pliku. Możesz wgrywać tylko obrazy (JPEG, PNG, GIF) oraz pliki PDF.'));
+      cb(Object.assign(new Error('Niedozwolony typ pliku. Możesz wgrywać tylko obrazy (JPEG, PNG, GIF) oraz pliki PDF.'), { status: 400 }));
     }
   }
 });
@@ -61,6 +68,10 @@ const upload = multer({
 
 // Zabezpieczamy wszystkie trasy w tym pliku tokenem JWT
 router.use(authenticateJWT);
+
+// Identyfikatory w adresie muszą być liczbami
+router.param('id', requireNumericId);
+router.param('versionId', requireNumericId);
 
 // Pobieranie listy artykułów (filtrowanie i wyszukiwanie)
 router.get('/', articleController.getArticles);
