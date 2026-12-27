@@ -9,13 +9,13 @@ import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
 import * as jwt from 'jsonwebtoken';
 import { UserPayload } from '../types';
+import { getJwtSecret } from '../config/jwt';
 
 let io: Server | null = null;
 
 // Mapa przechowująca powiązanie UserId -> Tablica SocketId (obsługuje wiele kart/urządzeń)
 const userSockets = new Map<number, string[]>();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'zmien_mnie_na_produkcji_bardzo_dlugi_i_bezpieczny_klucz_jwt_12345';
 
 /**
  * Inicjalizuje serwer Socket.IO i zabezpiecza go middleware JWT.
@@ -40,7 +40,7 @@ export function initializeSockets(server: HttpServer) {
     }
 
     try {
-      const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
+      const decoded = jwt.verify(token, getJwtSecret()) as UserPayload;
       socket.data.user = decoded; // Zapisujemy zdekodowane dane użytkownika w gnieździe
       next();
     } catch (err) {

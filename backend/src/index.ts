@@ -10,6 +10,10 @@ import path from 'path';
 // Ładujemy zmienne środowiskowe z pliku .env na samym początku
 dotenv.config({ path: path.join(__dirname, '../../.env') });
 
+// Bez JWT_SECRET serwer nie wystartuje (brak domyślnego klucza)
+import { assertJwtSecret } from './config/jwt';
+assertJwtSecret();
+
 import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import { createServer } from 'http';

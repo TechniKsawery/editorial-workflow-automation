@@ -8,9 +8,7 @@ import { Request, Response, NextFunction } from 'express';
 import * as jwt from 'jsonwebtoken';
 import { Role } from '../types';
 import { UserPayload } from '../types';
-
-// Pobieranie sekretu JWT ze środowiska
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretjwtkey12345!@#';
+import { getJwtSecret } from '../config/jwt';
 
 /**
  * Middleware uwierzytelniający: sprawdza obecność i poprawność tokenu JWT w nagłówku.
@@ -38,7 +36,7 @@ export const authenticateJWT = (req: Request, res: Response, next: NextFunction)
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as UserPayload;
+    const decoded = jwt.verify(token, getJwtSecret()) as UserPayload;
     req.user = decoded; // Zapisujemy zdekodowanego użytkownika do Requestu Express
     return next();
   } catch (error) {
