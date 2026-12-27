@@ -32,6 +32,7 @@ import {
   ResponsiveContainer, 
   Cell 
 } from 'recharts';
+import type { Article, Upload } from '../types';
 
 const getMockCategoryAndGradient = (id: number) => {
   const categories = ['SPORT', 'POLITYKA', 'KULTURA', 'BIZNES', 'TECHNOLOGIE', 'ROZRYWKA'];
@@ -53,7 +54,7 @@ export const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [articles, setArticles] = useState<any[]>([]);
+  const [articles, setArticles] = useState<(Article & { uploads?: Upload[] })[]>([]);
   const [activeTab, setActiveTab] = useState<'portal' | 'stats'>('portal');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,7 @@ export const Dashboard: React.FC = () => {
       ]);
       setStats(statsRes.data.stats);
       setArticles(articlesRes.data.articles || articlesRes.data || []);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Błąd pobierania danych pulpitu:', err);
       setError('Nie udało się załadować danych statystycznych oraz artykułów.');
     } finally {
@@ -283,8 +284,8 @@ export const Dashboard: React.FC = () => {
               ) : (() => {
                 const heroArticle = articles.find(a => a.status === ArticleStatus.PUBLISHED) || articles[0];
                 const { category, gradient } = getMockCategoryAndGradient(heroArticle.id);
-                const hasImage = heroArticle.uploads && heroArticle.uploads.length > 0 && heroArticle.uploads.some((up: any) => up.mimetype.startsWith('image/'));
-                const imagePath = hasImage ? heroArticle.uploads.find((up: any) => up.mimetype.startsWith('image/'))?.filepath : null;
+                const hasImage = heroArticle.uploads?.some((up: Upload) => up.mimetype.startsWith('image/'));
+                const imagePath = hasImage ? heroArticle.uploads?.find((up: Upload) => up.mimetype.startsWith('image/'))?.filepath : null;
 
                 return (
                   <div 
@@ -429,8 +430,8 @@ export const Dashboard: React.FC = () => {
               }}>
                 {articles.slice(2, 8).map(art => {
                   const { category, gradient } = getMockCategoryAndGradient(art.id);
-                  const hasImage = art.uploads && art.uploads.length > 0 && art.uploads.some((up: any) => up.mimetype.startsWith('image/'));
-                  const imagePath = hasImage ? art.uploads.find((up: any) => up.mimetype.startsWith('image/'))?.filepath : null;
+                  const hasImage = art.uploads?.some((up: Upload) => up.mimetype.startsWith('image/'));
+                  const imagePath = hasImage ? art.uploads?.find((up: Upload) => up.mimetype.startsWith('image/'))?.filepath : null;
 
                   return (
                     <div 
@@ -575,7 +576,7 @@ export const Dashboard: React.FC = () => {
                           itemStyle={{ fontWeight: 600 }}
                         />
                         <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                          {chartData.map((entry: any, index) => (
+                          {chartData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={statusColors[entry.statusKey as ArticleStatus] || '#e2001a'} />
                           ))}
                         </Bar>

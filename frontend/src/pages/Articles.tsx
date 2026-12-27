@@ -24,6 +24,7 @@ import {
   Download
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { serverMessage } from '../services/errors';
 
 const polishStatusLabels: Record<ArticleStatus, string> = {
   [ArticleStatus.IDEA]: 'Pomysł',
@@ -112,6 +113,8 @@ export const Articles: React.FC = () => {
     return () => {
       window.removeEventListener('article_changed_realtime', handleRealtimeUpdate);
     };
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Obsługa tworzenia nowego artykułu
@@ -134,8 +137,8 @@ export const Articles: React.FC = () => {
       setNewContent('');
       setNewCategory('SPORT');
       fetchArticles();
-    } catch (error: any) {
-      addToast('Błąd', error.response?.data?.message || 'Nie udało się stworzyć artykułu.', 'error');
+    } catch (error) {
+      addToast('Błąd', serverMessage(error) || 'Nie udało się stworzyć artykułu.', 'error');
     } finally {
       setCreateLoading(false);
     }
@@ -147,8 +150,8 @@ export const Articles: React.FC = () => {
       await api.patch(`/articles/${articleId}/status`, { status, comment });
       addToast('Workflow', `Zmieniono status artykułu na ${status}`, 'success');
       fetchArticles();
-    } catch (error: any) {
-      addToast('Błąd uprawnień', error.response?.data?.message || 'Nie można zmienić statusu.', 'error');
+    } catch (error) {
+      addToast('Błąd uprawnień', serverMessage(error) || 'Nie można zmienić statusu.', 'error');
     }
   };
 

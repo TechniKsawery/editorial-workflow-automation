@@ -47,8 +47,8 @@ export const Register: React.FC = () => {
       await register(email, password, name);
       // Przekierowujemy do panelu głównego po udanej rejestracji
       navigate('/');
-    } catch (err: any) {
-      setError(err.message || 'Wystąpił błąd podczas tworzenia konta.');
+    } catch (err) {
+      setError((err as Error).message || 'Wystąpił błąd podczas tworzenia konta.');
     } finally {
       setLoading(false);
     }

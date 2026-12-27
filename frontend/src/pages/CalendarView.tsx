@@ -81,6 +81,8 @@ export const CalendarView: React.FC = () => {
     return () => {
       window.removeEventListener('article_changed_realtime', handleRealtimeUpdate);
     };
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Nazwy miesięcy i dni tygodnia

@@ -16,6 +16,7 @@ import {
   PieChart as ChartIcon,
   RefreshCw
 } from 'lucide-react';
+import { serverMessage } from '../services/errors';
 
 export const AdminPanel: React.FC = () => {
   const { user: currentUser } = useAuth();
@@ -62,6 +63,8 @@ export const AdminPanel: React.FC = () => {
       meta.content = "Zarządzaj zespołem redakcyjnym, uprawnieniami, rolami oraz logami systemowymi Wmedia.";
       document.head.appendChild(meta);
     }
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Zmiana roli użytkownika w bazie danych
@@ -72,8 +75,8 @@ export const AdminPanel: React.FC = () => {
       addToast('Zaktualizowano', `Pomyślnie zmieniono rolę użytkownika na: ${newRole}`, 'success');
       // Odświeżamy dane po zmianie roli
       fetchData();
-    } catch (error: any) {
-      addToast('Błąd', error.response?.data?.message || 'Nie udało się zmienić roli.', 'error');
+    } catch (error) {
+      addToast('Błąd', serverMessage(error) || 'Nie udało się zmienić roli.', 'error');
     } finally {
       setActionLoading(null);
     }
