@@ -183,18 +183,6 @@ Podczas prac podjęto kilka kluczowych decyzji architektonicznych:
 
 ---
 
-## 🔒 Bezpieczne Kopie Zapasowe (Backupy)
-
-Projekt zawiera zaszyfrowane pliki kopii zapasowej oryginalnych zmiennych środowiskowych `.env.backup.enc` oraz `backend/.env.backup.enc`.
-
-Aby przywrócić oryginalne połączenie z bazą Supabase, należy rozszyfrować te pliki za pomocą skryptu pomocniczego:
-```bash
-node scripts/secure-backup.js decrypt <haslo>
-```
-*Uwaga: Hasło deszyfrujące jest prywatne i nie powinno być umieszczane w tym pliku.*
-
----
-
 # 🇬🇧 English Version
 
 ## 📌 Project Goal (Portfolio)
@@ -367,15 +355,3 @@ During development, several key architectural decisions were made:
    *Reasoning*: Instead of a plain stats admin panel, the dashboard includes an interactive preview of a sports portal homepage.
 6. **Multi-purpose Workspace and Full Responsiveness (RWD)**:
    *Reasoning*: The preview mode switch combined with responsive CSS solves the problem of cramped columns on tablets and smartphones.
-
----
-
-## 🔒 Secure Backups
-
-The project contains encrypted backup files of the original environment variables: `.env.backup.enc` and `backend/.env.backup.enc`.
-
-To restore the original Supabase database connection, decrypt these files using the helper script:
-```bash
-node scripts/secure-backup.js decrypt <password>
-```
-*Note: The decryption password is private and should not be placed in this file.*
