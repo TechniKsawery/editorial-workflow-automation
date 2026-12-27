@@ -134,7 +134,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const audio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
         audio.volume = 0.3;
         audio.play();
-      } catch (e) {
+      } catch {
         // Ignorujemy błędy autoodtwarzania przeglądarki
       }
     });
@@ -148,7 +148,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       window.dispatchEvent(new CustomEvent('article_changed_realtime', { detail: data }));
     });
 
-    newSocket.on('comment_added', (data: { articleId: number; comment: any }) => {
+    newSocket.on('comment_added', (data: { articleId: number; comment: unknown }) => {
       window.dispatchEvent(new CustomEvent('comment_added_realtime', { detail: data }));
     });
 
@@ -158,6 +158,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => {
       newSocket.disconnect();
     };
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, token]);
 
   return (

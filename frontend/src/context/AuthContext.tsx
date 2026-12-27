@@ -7,6 +7,7 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import api from '../services/api';
 import { User } from '../types';
+import { serverMessage } from '../services/errors';
 
 interface AuthContextType {
   user: User | null;
@@ -49,6 +50,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } else {
       setLoading(false);
     }
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   // Odświeżenie danych użytkownika w dowolnym momencie
@@ -72,8 +75,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('wmedia_token', receivedToken);
       setToken(receivedToken);
       setUser(receivedUser);
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Błąd logowania. Spróbuj ponownie.');
+    } catch (error) {
+      throw new Error(serverMessage(error) || 'Błąd logowania. Spróbuj ponownie.');
     }
   };
 
@@ -86,8 +89,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem('wmedia_token', receivedToken);
       setToken(receivedToken);
       setUser(receivedUser);
-    } catch (error: any) {
-      throw new Error(error.response?.data?.message || 'Błąd rejestracji. Spróbuj ponownie.');
+    } catch (error) {
+      throw new Error(serverMessage(error) || 'Błąd rejestracji. Spróbuj ponownie.');
     }
   };
 

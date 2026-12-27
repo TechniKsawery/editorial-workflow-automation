@@ -33,7 +33,7 @@ export const Login: React.FC = () => {
   }, []);
 
   // Pobieramy ścieżkę, na którą użytkownik próbował wejść przed przekierowaniem
-  const from = (location.state as any)?.from?.pathname || '/';
+  const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,8 +44,8 @@ export const Login: React.FC = () => {
       await login(email, password);
       // Przekierowujemy na bezpieczną ścieżkę po zalogowaniu
       navigate(from, { replace: true });
-    } catch (err: any) {
-      setError(err.message || 'Niepoprawny e-mail lub hasło.');
+    } catch (err) {
+      setError((err as Error).message || 'Niepoprawny e-mail lub hasło.');
     } finally {
       setLoading(false);
     }

@@ -38,6 +38,8 @@ import {
   AlertCircle,
   Share2
 } from 'lucide-react';
+import { serverMessage } from '../services/errors';
+import type { ArticleVersion } from '../types';
 
 const getMockCategoryAndGradient = (id: number) => {
   const categories = ['SPORT', 'POLITYKA', 'KULTURA', 'BIZNES', 'TECHNOLOGIE', 'ROZRYWKA'];
@@ -82,7 +84,7 @@ export const ArticleEdit: React.FC = () => {
   const [recoveredDraft, setRecoveredDraft] = useState<{ title: string, lead: string, content: string, timestamp: number } | null>(null);
 
   // Stan wersji
-  const [versions, setVersions] = useState<any[]>([]);
+  const [versions, setVersions] = useState<ArticleVersion[]>([]);
   const [versionsLoading, setVersionsLoading] = useState<boolean>(false);
 
   // Sprawdzamy czy użytkownik to autor tekstu
@@ -228,8 +230,8 @@ export const ArticleEdit: React.FC = () => {
       setRecoveredDraft(null);
       await fetchArticleDetails();
       await fetchVersions();
-    } catch (error: any) {
-      addToast('Błąd', error.response?.data?.message || 'Nie udało się przywrócić wersji.', 'error');
+    } catch (error) {
+      addToast('Błąd', serverMessage(error) || 'Nie udało się przywrócić wersji.', 'error');
     } finally {
       setSaving(false);
     }
@@ -301,6 +303,8 @@ export const ArticleEdit: React.FC = () => {
         console.error('Błąd wczytywania autozapisu:', err);
       }
     }
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id, article?.updatedAt]);
 
   // Sprawdzamy czy są niezapisane zmiany (tekst, lead lub pola SEO) w stosunku do bazy danych
@@ -379,6 +383,8 @@ export const ArticleEdit: React.FC = () => {
     }, 1000); // 1 sekunda debounce
 
     return () => clearTimeout(timer);
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [title, lead, content, article?.id, canEditContent]);
 
   useEffect(() => {
@@ -421,13 +427,15 @@ export const ArticleEdit: React.FC = () => {
       window.removeEventListener('article_changed_realtime', handleArticleChange);
       window.removeEventListener('comment_added_realtime', handleCommentChange);
     };
+  // Celowo: efekt ma się uruchamiać tylko przy zmianie wartości z listy poniżej
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   // Zapisywanie edycji treści artykułu
   const handleSaveContent = async () => {
     setSaving(true);
     try {
-      const updateData: any = { 
+      const updateData: Record<string, string | number | null> = { 
         title, 
         lead, 
         content,
@@ -448,8 +456,8 @@ export const ArticleEdit: React.FC = () => {
       setAutoSaveStatus('Zmiany zapisane w bazie.');
       fetchArticleDetails();
       fetchVersions();
-    } catch (error: any) {
-      addToast('Błąd', error.response?.data?.message || 'Nie udało się zapisać artykułu.', 'error');
+    } catch (error) {
+      addToast('Błąd', serverMessage(error) || 'Nie udało się zapisać artykułu.', 'error');
     } finally {
       setSaving(false);
     }
@@ -459,7 +467,7 @@ export const ArticleEdit: React.FC = () => {
   const handleStatusChange = async (newStatus: ArticleStatus) => {
     setStatusLoading(true);
     try {
-      const payload: any = {
+      const payload: { status: ArticleStatus; comment: string; scheduledAt?: string } = {
         status: newStatus,
         comment: statusComment
       };
@@ -477,8 +485,8 @@ export const ArticleEdit: React.FC = () => {
       addToast('Sukces', `Status artykułu zmieniony na: ${newStatus}`, 'success');
       setStatusComment('');
       fetchArticleDetails();
-    } catch (error: any) {
-      addToast('Błąd workflow', error.response?.data?.message || 'Niedozwolona zmiana statusu.', 'error');
+    } catch (error) {
+      addToast('Błąd workflow', serverMessage(error) || 'Niedozwolona zmiana statusu.', 'error');
     } finally {
       setStatusLoading(false);
     }
@@ -496,7 +504,7 @@ export const ArticleEdit: React.FC = () => {
       // Dane zostaną zaktualizowane przez Socket.io event lub ręczne pobranie
       fetchArticleDetails();
       setTimeout(() => commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 200);
-    } catch (error: any) {
+    } catch {
       addToast('Błąd', 'Nie udało się dodać komentarza.', 'error');
     } finally {
       setCommentLoading(false);
@@ -521,8 +529,8 @@ export const ArticleEdit: React.FC = () => {
       });
       addToast('Sukces', 'Załącznik został pomyślnie dodany.', 'success');
       fetchArticleDetails();
-    } catch (error: any) {
-      addToast('Błąd', error.response?.data?.message || 'Nie udało się wgrać pliku.', 'error');
+    } catch (error) {
+      addToast('Błąd', serverMessage(error) || 'Nie udało się wgrać pliku.', 'error');
     } finally {
       setUploadLoading(false);
     }
