@@ -6,9 +6,12 @@
 import { Router } from 'express';
 import * as adminController from '../controllers/admin.controller';
 import { authenticateJWT, requireRoles } from '../middlewares/auth.middleware';
+import { requireNumericId } from '../middlewares/validation.middleware';
 import { Role } from '../types';
 
 const router = Router();
+
+router.param('id', requireNumericId);
 
 // Blokada przed dostępem nieautoryzowanym
 router.use(authenticateJWT);

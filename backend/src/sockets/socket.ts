@@ -7,9 +7,8 @@
 
 import { Server as HttpServer } from 'http';
 import { Server, Socket } from 'socket.io';
-import * as jwt from 'jsonwebtoken';
 import { UserPayload } from '../types';
-import { getJwtSecret } from '../config/jwt';
+import { findUserByToken } from '../services/token.service';
 
 let io: Server | null = null;
 
@@ -32,7 +31,7 @@ export function initializeSockets(server: HttpServer) {
   });
 
   // Middleware autoryzacji Socket.IO: połączenie nastąpi tylko z poprawnym tokenem JWT
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth.token;
     
     if (!token) {
@@ -40,11 +39,15 @@ export function initializeSockets(server: HttpServer) {
     }
 
     try {
-      const decoded = jwt.verify(token, getJwtSecret()) as UserPayload;
-      socket.data.user = decoded; // Zapisujemy zdekodowane dane użytkownika w gnieździe
+      const user = await findUserByToken(token);
+      if (!user) {
+        return next(new Error('Autoryzacja WebSocket nieudana: niepoprawny token.'));
+      }
+      socket.data.user = user; // Zapisujemy dane użytkownika (z bazy) w gnieździe
       next();
     } catch (err) {
-      next(new Error('Autoryzacja WebSocket nieudana: niepoprawny token.'));
+      console.error('[Socket.IO] Błąd autoryzacji:', err);
+      next(new Error('Autoryzacja WebSocket nieudana: błąd serwera.'));
     }
   });
 

@@ -7,7 +7,14 @@
 import { Request, Response } from 'express';
 import * as articleService from '../services/article.service';
 import prisma from '../repositories/prisma';
-import { ArticleStatus } from '../types';
+import { publicErrorMessage } from '../utils/errors';
+import { ArticleStatus, Role } from '../types';
+import fs from 'fs';
+
+// Usuwa zapisany już plik, gdy żądanie okazało się nieprawidłowe
+const discardUpload = (file?: Express.Multer.File) => {
+  if (file) fs.rm(file.path, { force: true }, () => undefined);
+};
 
 /**
  * Pobiera listę wszystkich artykułów z uwzględnieniem filtrów.
@@ -16,12 +23,16 @@ export async function getArticles(req: Request, res: Response) {
   try {
     const { title, authorId, status, dateFrom, dateTo } = req.query;
     
+    // Pomijamy filtry o nieprawidłowej wartości (np. tablica lub data, której nie da się odczytać)
+    const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+    const date = (value: unknown) => (text(value) && !isNaN(Date.parse(value as string)) ? (value as string) : undefined);
+
     const articles = await articleService.getArticles({
-      title: title as string,
-      authorId: authorId ? parseInt(authorId as string) : undefined,
-      status: status as ArticleStatus,
-      dateFrom: dateFrom as string,
-      dateTo: dateTo as string
+      title: text(title),
+      authorId: parseInt(text(authorId) ?? '') || undefined,
+      status: text(status) as ArticleStatus | undefined,
+      dateFrom: date(dateFrom),
+      dateTo: date(dateTo)
     });
     
     return res.status(200).json({
@@ -32,7 +43,7 @@ export async function getArticles(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Nie udało się pobrać artykułów.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -61,7 +72,7 @@ export async function getArticleById(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Błąd podczas pobierania szczegółów artykułu.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -85,7 +96,7 @@ export async function createArticle(req: Request, res: Response) {
     return res.status(400).json({
       success: false,
       message: 'Nie udało się utworzyć artykułu.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -120,7 +131,7 @@ export async function updateArticle(req: Request, res: Response) {
     return res.status(400).json({
       success: false,
       message: 'Błąd podczas edycji artykułu.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -155,7 +166,7 @@ export async function updateStatus(req: Request, res: Response) {
     return res.status(400).json({
       success: false,
       message: 'Nie udało się zmienić statusu artykułu.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -180,7 +191,7 @@ export async function addComment(req: Request, res: Response) {
     return res.status(400).json({
       success: false,
       message: 'Błąd podczas dodawania komentarza.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -210,7 +221,7 @@ export async function getHistory(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Błąd podczas pobierania historii zmian statusów.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -248,7 +259,7 @@ export async function getCalendar(_req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Błąd podczas pobierania kalendarza publikacji.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -261,6 +272,7 @@ export async function uploadFile(req: Request, res: Response) {
     const articleId = parseInt(req.body.articleId);
     
     if (!articleId) {
+      discardUpload(req.file);
       return res.status(400).json({
         success: false,
         message: 'Brak ID artykułu w żądaniu.'
@@ -271,6 +283,24 @@ export async function uploadFile(req: Request, res: Response) {
       return res.status(400).json({
         success: false,
         message: 'Nie przesłano żadnego pliku.'
+      });
+    }
+
+    const article = await prisma.article.findUnique({ where: { id: articleId } });
+    if (!article) {
+      discardUpload(req.file);
+      return res.status(404).json({
+        success: false,
+        message: 'Artykuł nie istnieje.'
+      });
+    }
+
+    // Autor dodaje załączniki wyłącznie do własnych tekstów
+    if (req.user!.role === Role.AUTHOR && article.authorId !== req.user!.id) {
+      discardUpload(req.file);
+      return res.status(403).json({
+        success: false,
+        message: 'Brak uprawnień. Nie możesz dodawać plików do cudzych artykułów.'
       });
     }
 
@@ -303,7 +333,7 @@ export async function uploadFile(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Wystąpił błąd podczas wgrywania pliku.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -324,7 +354,7 @@ export async function getArticleVersions(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Błąd podczas pobierania historii wersji.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -350,7 +380,7 @@ export async function rollbackVersion(req: Request, res: Response) {
     return res.status(400).json({
       success: false,
       message: 'Błąd podczas przywracania wersji artykułu.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }

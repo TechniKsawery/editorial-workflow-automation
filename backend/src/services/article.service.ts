@@ -23,11 +23,11 @@ export async function getArticles(filters: {
 }) {
   const whereClause: any = {};
 
-  // Wyszukiwanie frazy w tytule (case-insensitive)
+  // Wyszukiwanie frazy w tytule. SQLite sam pomija wielkość liter (dla znaków ASCII)
+  // i nie obsługuje opcji `mode: 'insensitive'`; dodaj ją po przejściu na PostgreSQL.
   if (filters.title) {
     whereClause.title = {
-      contains: filters.title,
-      mode: 'insensitive'
+      contains: filters.title
     };
   }
 
@@ -78,7 +78,8 @@ export async function getArticles(filters: {
 export async function getArticleById(id: number) {
   // Zwiększamy licznik wyświetleń (views) przy każdym zapytaniu o szczegóły artykułu
   try {
-    await prisma.article.update({
+    // updateMany nie rzuca błędu, gdy artykuł nie istnieje
+    await prisma.article.updateMany({
       where: { id },
       data: {
         views: {
@@ -161,6 +162,15 @@ export async function createArticle(authorId: number, title: string, lead: strin
   return article;
 }
 
+// Statusy, w których autor może jeszcze zmieniać treść (po wysłaniu do recenzji już nie)
+const AUTHOR_EDITABLE_STATUSES: string[] = [ArticleStatus.IDEA, ArticleStatus.DRAFT, ArticleStatus.REJECTED];
+
+function assertAuthorCanEdit(status: string) {
+  if (!AUTHOR_EDITABLE_STATUSES.includes(status)) {
+    throw new Error(`Brak uprawnień. Autor nie może edytować artykułu w statusie ${status}.`);
+  }
+}
+
 /**
  * Edytuje treść artykułu. 
  * Zawiera walidację uprawnień: tylko autor artykułu, editor lub admin mogą go modyfikować.
@@ -192,6 +202,13 @@ export async function updateArticle(
   // Edytor i Admin mogą edytować wszystko. Recenzent nie może edytować treści artykułów.
   if (role === Role.AUTHOR && article.authorId !== userId) {
     throw new Error('Brak uprawnień. Nie możesz edytować cudzych artykułów.');
+  }
+
+  if (role === Role.AUTHOR) {
+    assertAuthorCanEdit(article.status);
+    if (data.reviewerId !== undefined && data.reviewerId !== article.reviewerId) {
+      throw new Error('Brak uprawnień. Recenzenta przypisuje redaktor lub administrator.');
+    }
   }
   
   if (role === Role.REVIEWER) {
@@ -549,6 +566,9 @@ export async function rollbackArticleVersion(
   // Sprawdzanie uprawnień
   if (role === Role.AUTHOR && article.authorId !== userId) {
     throw new Error('Brak uprawnień. Autor może przywracać tylko własne artykuły.');
+  }
+  if (role === Role.AUTHOR) {
+    assertAuthorCanEdit(article.status);
   }
   if (role === Role.REVIEWER) {
     throw new Error('Brak uprawnień. Recenzenci nie mogą edytować treści.');

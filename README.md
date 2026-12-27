@@ -92,21 +92,28 @@ npm install
 ```
 *Dzięki npm workspaces menedżer pakietów automatycznie zainstaluje zależności dla backendu i frontendu jednocześnie.*
 
-### 2. Przygotowanie Bazy Danych
+### 2. Plik `.env`
+Skopiuj szablon do katalogu głównego i wpisz własny `JWT_SECRET` (bez niego serwer nie wystartuje):
+```bash
+cp .env.example .env
+openssl rand -hex 32   # wynik wklej jako JWT_SECRET
+```
+
+### 3. Przygotowanie Bazy Danych
 Projekt jest skonfigurowany pod SQLite, więc baza utworzy się lokalnie w pliku automatycznie. Wygeneruj klienta Prisma i wgraj tabele:
 ```bash
-# W katalogu backend/ lub głównym
+# W katalogu głównym
 npx prisma db push --schema=backend/prisma/schema.prisma
 ```
 
-### 3. Zasilenie Bazy Danych (Seeding)
+### 4. Zasilenie Bazy Danych (Seeding)
 Uruchom skrypt seedujący, który utworzy konta testowe (dla każdej roli) oraz przykładowe artykuły, komentarze i logi:
 ```bash
-# W katalogu backend/ lub głównym
-npx prisma db seed --schema=backend/prisma/schema.prisma
+# W katalogu głównym
+npx prisma db seed
 ```
 
-### 4. Uruchomienie Aplikacji (Backend + Frontend)
+### 5. Uruchomienie Aplikacji (Backend + Frontend)
 Uruchom oba serwery deweloperskie jednym skryptem z katalogu głównego:
 ```bash
 npm run dev
@@ -267,21 +274,28 @@ npm install
 ```
 *Thanks to npm workspaces, the package manager will automatically install dependencies for both backend and frontend.*
 
-### 2. Prepare the Database
+### 2. The `.env` File
+Copy the template in the root directory and set your own `JWT_SECRET` (the server will not start without it):
+```bash
+cp .env.example .env
+openssl rand -hex 32   # paste the result as JWT_SECRET
+```
+
+### 3. Prepare the Database
 The project is configured for SQLite, so the database file will be created locally automatically. Generate the Prisma client and push the tables:
 ```bash
-# In the backend/ directory or in the root directory
+# In the root directory
 npx prisma db push --schema=backend/prisma/schema.prisma
 ```
 
-### 3. Seed the Database
+### 4. Seed the Database
 Run the seeding script that creates test accounts (for each role) and sample articles, comments, and logs:
 ```bash
-# In the backend/ directory or in the root directory
-npx prisma db seed --schema=backend/prisma/schema.prisma
+# In the root directory
+npx prisma db seed
 ```
 
-### 4. Run the Application (Backend + Frontend)
+### 5. Run the Application (Backend + Frontend)
 Start both development servers with one command from the root directory:
 ```bash
 npm run dev

@@ -7,6 +7,7 @@
 
 import { Request, Response } from 'express';
 import prisma from '../repositories/prisma';
+import { publicErrorMessage } from '../utils/errors';
 import { Role } from '../types';
 
 /**
@@ -97,7 +98,7 @@ export async function getStats(_req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Wystąpił błąd podczas generowania statystyk systemowych.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -132,7 +133,7 @@ export async function getUsers(_req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Nie udało się pobrać listy użytkowników.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
@@ -157,6 +158,14 @@ export async function updateUserRole(req: Request, res: Response) {
       return res.status(400).json({
         success: false,
         message: 'Nie możesz zmienić własnej roli w tym panelu.'
+      });
+    }
+
+    const targetUser = await prisma.user.findUnique({ where: { id: targetUserId } });
+    if (!targetUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'Użytkownik nie istnieje w systemie.'
       });
     }
 
@@ -190,7 +199,7 @@ export async function updateUserRole(req: Request, res: Response) {
     return res.status(500).json({
       success: false,
       message: 'Nie udało się zaktualizować roli użytkownika.',
-      error: error.message
+      error: publicErrorMessage(error)
     });
   }
 }
