@@ -49,3 +49,10 @@ Thumbs.db
 /scratch/
 /backend/prisma/dev.db
 /backend/prisma/dev.db-journal
+
+# Kopie zapasowe sekretów (nigdy nie commitować)
+.env.*
+!.env.example
+*.enc
+*.pem
+*.key
