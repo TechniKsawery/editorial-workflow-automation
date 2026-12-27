@@ -130,6 +130,15 @@ npm run dev
 
 Wersję demo (bez backendu) uruchomisz lokalnie poleceniem `VITE_DEMO=true npm run dev:frontend`.
 
+## ✅ Testy
+
+Testy automatyczne (Playwright) klikają wersję demo i sprawdzają drogę artykułu od szkicu do publikacji, automatyczną publikację z powiadomieniem, panel administratora i widok na telefonie. Uruchamiają się też w CI przy każdej zmianie.
+
+```bash
+npx playwright install chromium   # raz
+npm run test:e2e
+```
+
 ---
 
 ## 👥 Konta Testowe (Seeding)
@@ -313,6 +322,15 @@ npm run dev
 - **Backend** will be available at: `http://localhost:5000`
 
 To run the demo locally (no backend): `VITE_DEMO=true npm run dev:frontend`.
+
+## ✅ Tests
+
+Automated tests (Playwright) click through the demo and cover an article’s path from draft to publication, scheduled publishing with a notification, the admin panel and the phone layout. They also run in CI on every change.
+
+```bash
+npx playwright install chromium   # once
+npm run test:e2e
+```
 
 ---
 
