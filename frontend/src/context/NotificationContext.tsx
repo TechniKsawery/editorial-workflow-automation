@@ -5,10 +5,10 @@
 // listą powiadomień pobieranych z bazy oraz kolejkuje wyskakujące powiadomienia Toast.
 
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import { io, Socket } from 'socket.io-client';
 import { useAuth } from './AuthContext';
 import { Notification } from '../types';
 import api from '../services/api';
+import { connectSocket, type AppSocket } from '../services/socket';
 
 export interface Toast {
   id: string;
@@ -26,7 +26,7 @@ interface NotificationContextType {
   markAsRead: (id: number) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   fetchNotifications: () => Promise<void>;
-  socket: Socket | null;
+  socket: AppSocket | null;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -35,27 +35,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const { user, token } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const [socket, setSocket] = useState<AppSocket | null>(null);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   // Pobieranie powiadomień z serwera (jeśli użytkownik jest zalogowany)
   const fetchNotifications = async () => {
     try {
-      // Pobieramy powiadomienia poprzez dedykowany endpoint lub filtr użytkownika
-      // SQLite/Prisma pozwala na filtrowanie w bazie. Pobieramy z /api/auth/me powiadomienia?
-      // Zrobimy prosty endpoint w backendzie lub pobierzemy powiadomienia powiązane z zalogowanym użytkownikiem.
-      // Stworzyliśmy tabelę notifications, napiszmy endpoint /api/auth/notifications w kontrolerze lub pobierzmy tutaj.
-      // Lub możemy w backendzie dodać endpoint GET /api/auth/notifications.
-      // Zaimplementujmy to pobieraniem z /api/articles/notifications (lub dodajmy pobieranie bezpośrednio)
-      // Ponieważ nie zrobiliśmy osobnej trasy dla notifications, zróbmy zapytanie do profilu użytkownika
-      // w którym załączymy powiadomienia lub napiszemy endpoint w auth.routes.
-      // Aby to działało idealnie, pobierzemy powiadomienia z profilu użytkownika.
-      // Poczekaj, dodaliśmy relację "notifications" do modelu User w schema.prisma.
-      // Pobierzmy powiadomienia z nowego endpointu GET /api/auth/notifications.
-      // Stworzymy go zaraz na backendzie lub pobierzemy z /api/auth/me jeśli rozszerzymy go.
-      // Rozszerzmy me() na backendzie o powiadomienia, albo dodajmy prosty endpoint.
-      // Pobierzmy z dedykowanego endpointu GET /api/auth/notifications.
       const res = await api.get('/auth/notifications');
       setNotifications(res.data.notifications);
     } catch (error) {
@@ -113,12 +99,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
-    const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-    
     // Inicjalizacja połączenia Socket.IO z przekazaniem tokena w handshake.auth
-    const newSocket = io(SOCKET_URL, {
-      auth: { token }
-    });
+    const newSocket = connectSocket(token);
 
     newSocket.on('connect', () => {
       console.log('[Socket.IO] Połączono z serwerem realtime.');

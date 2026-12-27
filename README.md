@@ -6,6 +6,13 @@
 ![Prisma](https://img.shields.io/badge/Prisma-3982CE?style=for-the-badge&logo=Prisma&logoColor=white)
 ![Socket.io](https://img.shields.io/badge/Socket.io-black?style=for-the-badge&logo=socket.io&badgeColor=010101)
 
+[![CI](https://github.com/TechniKsawery/editorial-workflow-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/TechniKsawery/editorial-workflow-automation/actions/workflows/ci.yml)
+
+> 🔗 **Demo na żywo / Live demo:** https://techniksawery.github.io/editorial-workflow-automation/
+>
+> **PL:** Demo działa bez serwera: atrapa backendu w przeglądarce odtwarza role, maszynę stanów, wersje tekstu, powiadomienia realtime i worker publikacji. Na ekranie logowania kliknij konto testowe. Artykuł „Szybkie wprowadzenie do Docker Compose” opublikuje się sam około 2 minuty po pierwszym otwarciu.
+> **EN:** The demo runs without a server: an in-browser mock reproduces roles, the state machine, text versions, realtime notifications and the publishing worker. Click a test account on the login screen. The scheduled “Docker Compose” article publishes itself about 2 minutes after the first visit.
+
 ---
 
 # 🇵🇱 Wersja Polska
@@ -120,6 +127,8 @@ npm run dev
 ```
 - **Frontend** wystartuje pod adresem: `http://localhost:5173`
 - **Backend** wystartuje pod adresem: `http://localhost:5000`
+
+Wersję demo (bez backendu) uruchomisz lokalnie poleceniem `VITE_DEMO=true npm run dev:frontend`.
 
 ---
 
@@ -302,6 +311,8 @@ npm run dev
 ```
 - **Frontend** will be available at: `http://localhost:5173`
 - **Backend** will be available at: `http://localhost:5000`
+
+To run the demo locally (no backend): `VITE_DEMO=true npm run dev:frontend`.
 
 ---
 

@@ -52,7 +52,8 @@ const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> },
   { path: "*", element: <Navigate to="/" replace /> },
-]);
+  // Ścieżka bazowa z Vite (--base), np. gdy aplikacja działa w podkatalogu GitHub Pages
+], { basename: import.meta.env.BASE_URL });
 
 const App: React.FC = () => {
   return (

@@ -6,7 +6,8 @@
 // ostatnich logów aktywności redakcyjnej w czasie rzeczywistym.
 
 import React, { useState, useEffect } from 'react';
-import api, { BACKEND_URL } from '../services/api';
+import api, { assetUrl } from '../services/api';
+import { getCategoryAndGradient } from '../services/category';
 import { useAuth } from '../context/AuthContext';
 import { DashboardStats, ArticleStatus, Role } from '../types';
 import { 
@@ -33,22 +34,6 @@ import {
   Cell 
 } from 'recharts';
 import type { Article, Upload } from '../types';
-
-const getMockCategoryAndGradient = (id: number) => {
-  const categories = ['SPORT', 'POLITYKA', 'KULTURA', 'BIZNES', 'TECHNOLOGIE', 'ROZRYWKA'];
-  const gradients = [
-    'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
-    'linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%)',
-    'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
-    'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)',
-    'linear-gradient(135deg, #a6c0fe 0%, #f1a7f1 100%)',
-    'linear-gradient(135deg, #cfd9df 0%, #e2ebf0 100%)'
-  ];
-  return {
-    category: categories[id % categories.length],
-    gradient: gradients[id % gradients.length]
-  };
-};
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuth();
@@ -283,7 +268,7 @@ export const Dashboard: React.FC = () => {
                 </div>
               ) : (() => {
                 const heroArticle = articles.find(a => a.status === ArticleStatus.PUBLISHED) || articles[0];
-                const { category, gradient } = getMockCategoryAndGradient(heroArticle.id);
+                const { category, gradient } = getCategoryAndGradient(heroArticle);
                 const hasImage = heroArticle.uploads?.some((up: Upload) => up.mimetype.startsWith('image/'));
                 const imagePath = hasImage ? heroArticle.uploads?.find((up: Upload) => up.mimetype.startsWith('image/'))?.filepath : null;
 
@@ -311,7 +296,7 @@ export const Dashboard: React.FC = () => {
                     {imagePath ? (
                       <div style={{ position: 'relative', height: '380px', width: '100%', overflow: 'hidden' }}>
                         <img 
-                          src={`${BACKEND_URL}${imagePath}`} 
+                          src={assetUrl(imagePath)} 
                           alt={heroArticle.title} 
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
                         />
@@ -372,7 +357,7 @@ export const Dashboard: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', flex: 1, overflowY: 'auto', maxHeight: '520px', paddingRight: '4px' }}>
                 {articles.slice(1, 8).map((art, index) => {
                   const timeStr = new Date(art.updatedAt).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-                  const { category } = getMockCategoryAndGradient(art.id);
+                  const { category } = getCategoryAndGradient(art);
                   return (
                     <div 
                       key={art.id} 
@@ -429,7 +414,7 @@ export const Dashboard: React.FC = () => {
                 gap: '24px'
               }}>
                 {articles.slice(2, 8).map(art => {
-                  const { category, gradient } = getMockCategoryAndGradient(art.id);
+                  const { category, gradient } = getCategoryAndGradient(art);
                   const hasImage = art.uploads?.some((up: Upload) => up.mimetype.startsWith('image/'));
                   const imagePath = hasImage ? art.uploads?.find((up: Upload) => up.mimetype.startsWith('image/'))?.filepath : null;
 
@@ -459,7 +444,7 @@ export const Dashboard: React.FC = () => {
                     >
                       {imagePath ? (
                         <img 
-                          src={`${BACKEND_URL}${imagePath}`} 
+                          src={assetUrl(imagePath)} 
                           alt={art.title} 
                           style={{ width: '100%', height: '170px', objectFit: 'cover' }} 
                         />

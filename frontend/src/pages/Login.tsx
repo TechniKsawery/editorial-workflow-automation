@@ -9,6 +9,14 @@ import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, KeyRound, LogIn, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
+// Konta z backend/prisma/seed.ts (hasło: password123)
+const TEST_ACCOUNTS = [
+  ['Autor', 'author@wmedia.pl'],
+  ['Recenzent', 'reviewer@wmedia.pl'],
+  ['Redaktor', 'editor@wmedia.pl'],
+  ['Admin', 'admin@wmedia.pl'],
+] as const;
+
 export const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -241,10 +249,17 @@ export const Login: React.FC = () => {
           color: 'var(--text-secondary)'
         }}>
           <div style={{ fontWeight: 700, color: 'var(--color-primary)', marginBottom: '6px' }}>Konta testowe (Hasło: password123):</div>
-          • Autor: <code style={{color: 'var(--text-primary)', fontWeight: 'bold'}}>author@wmedia.pl</code><br/>
-          • Recenzent: <code style={{color: 'var(--text-primary)', fontWeight: 'bold'}}>reviewer@wmedia.pl</code><br/>
-          • Redaktor: <code style={{color: 'var(--text-primary)', fontWeight: 'bold'}}>editor@wmedia.pl</code><br/>
-          • Admin: <code style={{color: 'var(--text-primary)', fontWeight: 'bold'}}>admin@wmedia.pl</code>
+          {TEST_ACCOUNTS.map(([role, address]) => (
+            <button
+              key={address}
+              type="button"
+              onClick={() => { setEmail(address); setPassword('password123'); }}
+              title="Kliknij, aby uzupełnić formularz"
+              style={{ display: 'block', width: '100%', padding: '4px 0', background: 'none', border: 'none', textAlign: 'left', font: 'inherit', color: 'inherit', cursor: 'pointer' }}
+            >
+              • {role}: <code style={{ color: 'var(--text-primary)', fontWeight: 'bold', textDecoration: 'underline' }}>{address}</code>
+            </button>
+          ))}
         </div>
       </div>
     </div>

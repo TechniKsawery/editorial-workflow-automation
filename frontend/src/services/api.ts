@@ -9,6 +9,9 @@ import axios from 'axios';
 export const BACKEND_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const API_URL = `${BACKEND_URL}/api`;
 
+/** Pełny adres załącznika: ścieżki z backendu zaczynają się od "/", pozostałe adresy są już kompletne. */
+export const assetUrl = (path: string): string => (path.startsWith('/') ? `${BACKEND_URL}${path}` : path);
+
 const api = axios.create({
   baseURL: API_URL,
   headers: {
