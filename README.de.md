@@ -28,7 +28,7 @@ Ein System für kleine Redaktionen. Es begleitet einen Artikel von der Idee übe
 | Schicht | Technologien |
 |---|---|
 | Frontend | React, TypeScript, Vite, Recharts, Axios, reines CSS |
-| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, Anfragelimit |
+| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, Limit für Anmeldeversuche |
 | Datenbank | SQLite mit Prisma, auf PostgreSQL umstellbar |
 | Sicherheit | JWT, Passwörter mit PBKDF2-SHA512 gehasht |
 

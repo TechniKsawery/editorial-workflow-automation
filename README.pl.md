@@ -28,7 +28,7 @@ System dla małej redakcji. Prowadzi artykuł od pomysłu, przez szkic i recenzj
 | Warstwa | Technologie |
 |---|---|
 | Frontend | React, TypeScript, Vite, Recharts, Axios, czysty CSS |
-| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, limit zapytań |
+| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, limit prób logowania |
 | Baza danych | SQLite z Prisma, z możliwością przełączenia na PostgreSQL |
 | Bezpieczeństwo | JWT, hasła haszowane PBKDF2-SHA512 |
 

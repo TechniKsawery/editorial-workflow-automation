@@ -28,7 +28,7 @@ A workflow system for a small editorial team. It guides an article from idea thr
 | Layer | Technologies |
 |---|---|
 | Frontend | React, TypeScript, Vite, Recharts, Axios, plain CSS |
-| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, rate limiting |
+| Backend | Node.js, Express, TypeScript, Socket.IO, Zod, login rate limiting |
 | Database | SQLite with Prisma; can be switched to PostgreSQL |
 | Security | JWT, passwords hashed with PBKDF2-SHA512 |
 
